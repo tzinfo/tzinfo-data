@@ -15,6 +15,9 @@ module TZInfo
       # The version of the {IANA Time Zone Database}[https://www.iana.org/time-zones]
       # used to generate this version of TZInfo::Data.
       TZDATA = '2026f'
+
+      # The release date of said version of the IANA Time Zone Database.
+      TZDATA_RELEASED = '2026-10-27'
     end
   end
 end

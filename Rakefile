@@ -228,6 +228,18 @@ desc 'Produce TZInfo::Data Ruby modules from the IANA Time Zone Database'
 task :build_tz_modules => 'env:tzdata' do
   require File.join(LIB_DIR, 'tzinfo', 'data', 'tzdataparser')
 
+  news_path = File.join(ENV['TZDATA'], 'NEWS')
+  raise "Missing IANA Time Zone Database NEWS file: #{news_path}" unless File.file?(news_path)
+  release = File.read(news_path).match(/^Release #{Regexp.escape(tzdb_version)} - (\d{4}-\d{2}-\d{2})(?:[ \t]|\r?$)/)
+  raise "No release header for #{tzdb_version} in #{news_path}" unless release
+
+  version_path = File.join(DATA_OUTPUT_DIR, 'version.rb')
+  version = File.read(version_path)
+  updated_version = version.dup
+  unless updated_version.sub!(/^([ \t]*TZDATA_RELEASED = ')[^'\r\n]*('[ \t]*\r?$)/) { "#{$1}#{release[1]}#{$2}" }
+    raise "Missing TZDATA_RELEASED constant in #{version_path}"
+  end
+
   FileUtils.mkdir_p(BUILD_TZ_MODULES_DIR)
   begin
     p = TZInfo::Data::TZDataParser.new(ENV['TZDATA'], BUILD_TZ_MODULES_DIR)
@@ -238,6 +250,8 @@ task :build_tz_modules => 'env:tzdata' do
     ['indexes', 'definitions'].each do |dir|
       scm.sync(File.join(BUILD_TZ_MODULES_DIR, dir), File.join(DATA_OUTPUT_DIR, dir))
     end
+
+    File.open(version_path, 'w') {|file| file.write(updated_version)} unless updated_version == version
   ensure
     FileUtils.rm_rf(BUILD_TZ_MODULES_DIR)
   end

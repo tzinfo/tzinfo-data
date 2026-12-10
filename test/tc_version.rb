@@ -17,4 +17,8 @@ class TCVersion < Minitest::Test
   def test_version_tzdata
     assert(TZInfo::Data::Version::TZDATA =~ /\A[0-9]{4}[a-z]\z/)
   end
+
+  def test_version_tzdata_released
+    assert(TZInfo::Data::Version::TZDATA_RELEASED =~ /\A\d{4}-\d{2}-\d{2}\z/)
+  end
 end
